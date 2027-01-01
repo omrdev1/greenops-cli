@@ -1797,7 +1797,8 @@ var package_default = {
     test: "tsx --test ./*.test.ts ./formatters/*.test.ts",
     typecheck: "tsc --noEmit",
     build: 'esbuild cli.ts --bundle --platform=node --target=node20 --outfile=dist/index.cjs --format=cjs --banner:js="#!/usr/bin/env node"',
-    prepack: "npm run build"
+    prepack: "npm run build",
+    "check:identity": "node scripts/check-commit-identity.mjs"
   },
   keywords: [
     "terraform",

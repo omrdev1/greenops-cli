@@ -11,6 +11,35 @@ on:
   workflow_dispatch:
 
 jobs:
+  check-commit-identity:
+    name: Check Commit Identity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check commit author and committer emails
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE_SHA" ] && [ -n "$PR_HEAD_SHA" ]; then
+            npm run check:identity -- "${PR_BASE_SHA}..${PR_HEAD_SHA}"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE_SHA" ] && [ -n "$CURRENT_SHA" ]; then
+            npm run check:identity -- "${PUSH_BEFORE_SHA}..${CURRENT_SHA}"
+          else
+            npm run check:identity
+          fi
+
   validate-release:
     runs-on: ubuntu-latest
     steps:
